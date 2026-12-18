@@ -1,0 +1,11 @@
+# Windows
+Thumbs.db
+Desktop.ini
+
+# Editores
+.vscode/
+*.code-workspace
+
+# Logs y temporales
+*.log
+*.tmp
