@@ -13,6 +13,22 @@ Un programa pequeño y **de código abierto** para volver a controlar la velocid
 
 <!-- ============================================== -->
 
+## ¿Por qué existe este proyecto?
+
+En mi Lenovo Legion (i7-7700HQ + GTX 1060) había un atajo de teclado, **Ctrl + Shift + 0**, que ponía los ventiladores a la máxima velocidad. Era muy útil al jugar o con cargas pesadas: un empujón extra de refrigeración cuando la temperatura se disparaba. Un día **dejó de funcionar**, y con él se fue la única forma sencilla de forzar los ventiladores desde Windows.
+
+No encontré una explicación oficial de Lenovo. Lo que sí aparece en foros y reseñas es que, en algunos modelos Legion, una actualización de BIOS o de software quitó el control manual de los ventiladores. Lo interesante es que **el hardware sigue pudiendo hacerlo**: el equipo todavía expone la interfaz que activa el modo "ventiladores a tope". Solo faltaba algo que la usara, y de eso se trata este proyecto.
+
+**¿En qué se diferencia de otras herramientas?** No pretende reemplazar a proyectos más completos como [Lenovo Legion Toolkit](https://github.com/BartoszCichecki/LenovoLegionToolkit) (curvas, modos de energía, iluminación y mucho más). Si tu notebook es más nueva, probá primero con ese. Este proyecto apunta a algo más acotado:
+
+- **Pensado y probado en un modelo viejo** (Kaby Lake, 2017), que muchas herramientas modernas no tienen como prioridad.
+- **Un solo archivo de texto, legible y comentado.** Sin ejecutables, sin drivers, sin instaladores y sin conexión a internet. Lo que lees es lo que se ejecuta.
+- **Modo automático con histéresis** (a tope a los 70 °C, normal bajo 60 °C), así los ventiladores no se prenden y apagan todo el tiempo.
+- **Se queda en la bandeja** junto al reloj, con la temperatura a la vista, y se puede **iniciar con Windows**.
+- **Muestra los dos ventiladores** con sus RPM reales, más temperaturas y cargas de CPU y GPU.
+
+*Palabras clave, por si venís buscando esto: Lenovo Legion fan control, Ctrl+Shift+0 not working, max fan speed Windows 10/11, ventiladores a tope Lenovo Legion, i7-7700HQ GTX 1060, `LENOVO_GAMEZONE_DATA`, `SetFanCooling`.*
+
 ## Qué hace
 
 - Muestra en tiempo real la **temperatura de CPU y GPU**, las **RPM de los dos ventiladores**, la carga de CPU y GPU, la RAM, y el consumo, reloj y VRAM de la GPU.
@@ -93,9 +109,10 @@ Abrí **PowerShell como administrador**, cambiá la ruta del script por la tuya 
 ```powershell
 $script    = "C:\Tools\LegionFan\LegionFan.ps1"     # <- cambiá esto por tu ruta
 $pwsh      = (Get-Command pwsh).Source
+$me        = [System.Security.Principal.WindowsIdentity]::GetCurrent().Name   # usuario completo: EQUIPO\usuario
 $action    = New-ScheduledTaskAction -Execute $pwsh -Argument "-NoProfile -WindowStyle Hidden -ExecutionPolicy Bypass -File `"$script`" -Tray"
-$trigger   = New-ScheduledTaskTrigger -AtLogOn -User $env:USERNAME
-$principal = New-ScheduledTaskPrincipal -UserId $env:USERNAME -LogonType Interactive -RunLevel Highest
+$trigger   = New-ScheduledTaskTrigger -AtLogOn -User $me
+$principal = New-ScheduledTaskPrincipal -UserId $me -LogonType Interactive -RunLevel Highest
 $settings  = New-ScheduledTaskSettingsSet -AllowStartIfOnBatteries -DontStopIfGoingOnBatteries -ExecutionTimeLimit ([TimeSpan]::Zero)
 Register-ScheduledTask -TaskName "LegionFan" -Action $action -Trigger $trigger -Principal $principal -Settings $settings
 ```
